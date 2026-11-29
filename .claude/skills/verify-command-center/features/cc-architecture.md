@@ -9,7 +9,7 @@ below it holds the request, phase and kernel rows on one time axis, and a beam j
 ## Sub-features
 
 - `arch-map` `#stage .arch .cbox[data-box=K]` with classes `on`, `prev`, `seen`, `driven`, `lit`. A click selects
-  the box's phase at or after the cursor.
+  the box's next phase after the cursor.
 - `arch-cards` at tiers 3 and 4: `.card[data-sel]` and process rows `[data-proc]`. `.nowis` says where the request
   is now.
 - `arch-layers` at tier 6: `[data-layer]` cards (toolkit, runtime, device code), each with its role line (for
@@ -29,7 +29,7 @@ below it holds the request, phase and kernel rows on one time axis, and a beam j
 
 Preconditions:
 
-- Baseline (README). Recorded on 2026-11-09 on `:7711` (store-cc), session `m1c-skill-arch`.
+- Baseline (README). Re-verified 2026-11-29 on `:7710` (`/mnt/ie-data/cc/store`), session `maint-c`.
 - Open R1 at the ASGI headers stamp, component tier:
   `$CCV launch --size full --url "$(view '{"session":{"mode":"replay","rep":"I02A-L1","run":"'$R1'"},"world":"architecture","focus":"architecture","tiers":{"execution":2,"hardware":2,"architecture":4},"t":73381153020}')"`.
 
@@ -51,11 +51,12 @@ Preconditions:
 - **GPU memory adds up.** On the same view, `#gpu [data-held] li` lists every process holding GPU memory at the
   cursor (the run's containers and the host's own, for example Hyprland), then `[data-part=reserved]` (driver
   reserve), `[data-part=rest]` (no listed process) and `[data-part=used]` (`= 9.84 GiB used, one NVML read`). The
-  parts sum to the used line within display rounding. On R1 the list ends with one `[data-part=rest]` line, the used
-  memory minus the compute processes its sampler listed (1.52 GiB at t = 74 s, total 9.57 GiB).
+  parts sum to the used line within display rounding. On R1 the list has no `reserved` line: one `[data-part=rest]` line holds the used
+  memory minus the compute processes its sampler listed (1.52 GiB at t = 74 s), then `= 9.57 GiB used`.
 - **Select a card.** `$CCV click --css '#stage .arch .card[data-sel]'`: `sel` `host/client`; the bar starts
   `architecture · container` `client-1 (Locust client)` `Observed: topology.json (docker inspect)`.
-- **Software layers.** `$CCV key 6`: `architecture › software layer`. The cards read
+- **Software layers.** `$CCV key 6`: `architecture › software layer`. Each `[data-layer]` card's `.title` names the layer and its
+  `.nowis` holds the text. The cards read
   `toolkit: no module row above this kernel (last kernel before the cursor)`,
   `runtime: cudaMemcpyAsync_v3020 at 73287.024 ms (CPU side) (last kernel before the cursor)` and
   `device code: device to host · 4 B (last kernel before the cursor)`.
@@ -79,7 +80,8 @@ Preconditions:
 
 - `__cc.tiers.architecture` is 0-based: key 5 (component) is `4`. Keys 1 and 2 show the fleet and its hosts, 3 the
   container cards, 4 the cards with their processes, 5 the component map, and 6 the map with the software layers.
-- A box click selects that box's phase at or after the cursor, so `t` moves forward.
+- A box click selects that box's first phase starting after the cursor, so `t` moves forward; past the box's last
+  phase it wraps to its first.
 - A strip seek lands between rows, so `t` can be fractional.
 - `walkthroughs.sh` checks the lit boxes and the forward box's busy state at the ASGI headers against the store.
 - Packets fire only when the phases at the cursor change. Whole-run bounds at time pace cut most trips short (a newer

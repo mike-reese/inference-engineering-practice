@@ -9,20 +9,26 @@ inside the bounds.
 
 - `spine-step` ← → next stop, Shift ← → a stop one tier coarser, Alt ← → the next row of any process, ↑ ↓ fly.
 - `spine-lens` `.sp2 .lhead button[data-mode=hw]` (also `split`, `arch`): one or two lens panes (`.sp2 .pane`).
-- `spine-bands` `.sp2 .rl[data-band=i]`: a click sets execution tier i.
+- `spine-bands` `.sp2 .rl[data-band=i]`: a click sets execution tier i. Each label reads `<i+1> <tier><n> lane(s)`.
+  When the lanes do not fit, the legend says `N lanes do not fit: wheel over the tier names, or shift + wheel, scrolls
+  the bands`, and labels scrolled out of view are hidden.
+- `spine-lanes` units open at the same time stack in lanes. `.sp2 .lhead button[data-lanes=request]` (`one per
+  request`, the default) or `[data-lanes=packed]` (`reuse when free`); the choice persists in localStorage. The
+  request band cuts each request into lifecycle states (request in, queued hatched, prefill, decode, stream out,
+  missing rows dashed); a hover names the state, the rows it runs between and `lane i of n`.
 - `spine-zoom` wheel on `#stage .spine svg` zooms the axis; a double-click fits it, and each of its clicks also
   selects or seeks.
 - `spine-play` Space plays every event in the bounds, looping; the bounds hold during play.
 
 ## How to get to it (user POV)
 
-- "Show me" in the Rep world opens it. Otherwise click `Spine` in the header, or press W.
+- "Show me" in the Rep world opens it. Otherwise click `Execution spine` in the header, or press W.
 
 ## Driving it with ccv
 
 Preconditions:
 
-- Baseline (README). Recorded on 2026-11-09 on `:7711` (store-cc), session `m1c-skill-spine`.
+- Baseline (README). Re-verified 2026-11-29 on `:7710` (`/mnt/ie-data/cc/store`), session `maint-b`.
 - Open R1 at the measured request's send:
   `$CCV launch --size full --url "$(view '{"session":{"mode":"replay","rep":"I02A-L1","run":"'$R1'"},"world":"spine","focus":"execution","tiers":{"execution":2,"hardware":2,"architecture":4},"sel":{"eid":"client/sdk/measured/send#0"}}')"`,
   then `$CCV wait --expr 'typeof __cc.sel === "number"'`.
@@ -37,15 +43,23 @@ Preconditions:
   `$CCV key ArrowDown` returns to phase.
 - **Walk.** `$CCV key ArrowRight --mods alt`: `62209 component stamp: batch scheduled`, same `t`.
 - **Lens.** `$CCV click --css '.sp2 .lhead button[data-mode=hw]'`: one pane, `hardware · 3 device`. `split`: two
-  panes, `architecture` and `hardware · 3 device`. `arch`: one pane, `architecture`.
-- **Band label.** `$CCV click --css '.sp2 .rl[data-band="5"]'`: `__cc.tiers.execution` is `5` and the lit label is
-  `6 kernel`. `data-band="2"` returns to `3 phase`.
+  panes, `architecture` and `hardware · 3 device`. `arch`: one pane, `architecture`. Each `.ptitle`'s text ends with
+  its zoom hint, `wheel zoom · drag pan`. Clicking the mode already on does nothing, and the mode persists in
+  localStorage.
+- **Band label.** At full size R1's 20 lanes overflow, so labels 4 to 6 are hidden and clicking them fails with
+  `matched but not visible`. Scroll the bands as a user does: `$CCV wheel --css '.sp2 .rl[data-band="2"]' --dy 600
+  --steps 3`. Then `$CCV click --css '.sp2 .rl[data-band="5"]'`: `__cc.tiers.execution` is `5` and the lit label is
+  `6 kernel2 lanes`. Wheel back (`--dy -1200 --steps 4`) and click `data-band="2"`: `3 phase8 lanes`.
+- **Lanes.** `$CCV click --css '.sp2 .lhead button[data-lanes=packed]'`: the request label reads `1 request1 lane`
+  (3 lanes with `request`). Click `[data-lanes=request]` to restore it. `$CCV hover --css '#stage .spine svg' --frac
+  0.5,0.35`, then read `.sp2 .spine svg title`: `request measured · prefill · 16.3 ms · from "new requests taken from
+  the queue" (component stamp, row 62203) to "iteration 67" (iteration, row 63536) · lane 2 of 3`.
 - **Zoom.** Read the axis with
   `$CCV eval '[...document.querySelectorAll(".sp2 .spine svg .axl")].map((t) => t.textContent).join(" ")'`: ticks
-  1 µs apart (`73381.720 ms` to `73381.737 ms`). `$CCV wheel --css '#stage .spine svg' --dy -240 --steps 3`: ticks
-  0.5 µs apart (`73381.7265 ms` to `73381.7325 ms`).
-- **Fit.** `$CCV click --css '#stage .spine svg' --count 2`: the 1 µs ticks return. The clicks also selected
-  `62210 nvtx range: _schedule` at `73381721534`.
+  2 µs apart (`73381.720 ms` to `73381.740 ms`). `$CCV wheel --css '#stage .spine svg' --dy -240 --steps 3`: ticks
+  0.5 µs apart (`73381.7265 ms` to `73381.7335 ms`).
+- **Fit.** `$CCV click --css '#stage .spine svg' --count 2`: the 2 µs ticks return. The clicks landed on no box,
+  so they only sought: `sel` stays `62209` and `t` is fractional (`73381729922.6`).
 - **Play.** `$CCV key " "`, wait 3 s, read `__cc`: `playing` true, `t` inside the bounds, the bounds equal to those
   at play start, `pace` `time`, `rate` `1`. `$CCV key " "` stops.
 - **Console.** `$CCV console`: 0 errors.

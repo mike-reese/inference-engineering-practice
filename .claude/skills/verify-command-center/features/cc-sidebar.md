@@ -23,13 +23,14 @@ thing it is sampled on.
 
 Preconditions:
 
-- Baseline (README). Recorded on 2026-11-09 on `:7711` (store-cc), session `m1c-skill-sidebar`.
+- Baseline (README). Re-verified 2026-11-29 on `:7710` (`/mnt/ie-data/cc/store`), session `maint-c`.
 - Open R1 at the busiest DRAM-read sample:
   `$CCV launch --size full --url "$(view '{"session":{"mode":"replay","rep":"I02A-L1","run":"'$R1'"},"world":"spine","focus":"execution","tiers":{"execution":2,"hardware":2,"architecture":4},"t":73402310386}')"`.
 
 - **Groups.** `$CCV eval '[...document.querySelectorAll("#hw h3")].map((h) => h.textContent)'` lists 9 groups:
   `Nsight Systems GPU metrics · every 100.0 µs (measured)`, `nvidia-smi query (gpu.csv) · every 100.181 ms
-  (measured)`, four NVML groups (500.082 ms, 50.083 ms, 30.083 ms twice), `NVML GPM · every 100.083 ms (measured)`,
+  (measured)`, then in this order `NVML · every 500.082 ms`, `NVML · every 50.083 ms`, `NVML GPM · every 100.083 ms`,
+  `NVML · every 30.083 ms` twice (each `(measured)`),
   `/proc/stat (trackers sidecar) + /proc/meminfo (trackers sidecar) · every 100.000 ms (measured)` and
   `perf stat -I 100, uncore_imc … + uncore_cbox … · every 100.295 ms (measured)`.
 - **Rows.** 27 rows, none stale. The Nsight Systems rows read `DRAM read 97 %`, `DRAM write 1.0 %`,
@@ -45,6 +46,9 @@ Preconditions:
 
 ## Gotchas
 
+- Some labels name two rows on two clocks (`PCIe RX`, `PCIe TX`, `GPU memory used`, `power`, `SM clock`, `GPU
+  temperature`); `[title^=…]` matches the first. `DRAM read` is unique.
+- `trackers_check.py` checks `RAM bandwidth (read + write)` and `host CPU busy` against standalone `perf stat` and `mpstat`.
 - `walkthroughs.sh` checks DRAM read and write at three R1 cursors against the nsys `GPU_METRICS` samples in the run's
   `.sqlite` (the 100 µs window holding the cursor).
 - nvidia-smi `GPU utilization` (35 %) and Nsight Systems `SMs active` (100 %) disagree at the same cursor: different

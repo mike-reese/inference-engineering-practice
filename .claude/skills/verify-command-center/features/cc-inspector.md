@@ -11,8 +11,9 @@ buttons ask the host runner to open a report in Nsight Systems or Nsight Compute
 ## Sub-features
 
 - `insp-tabs` `.b-tabs [data-tab=T]`; a tab re-renders only when its inputs change.
-- `insp-links` `.b-body [data-sel]` selects, `[data-seek]` seeks, `[data-m]` selects a metric, `[data-world]` and
-  `[data-run]` switch world or run, `#bar [data-open]` posts `/runner/open`.
+- `insp-links` `.b-body [data-sel]` selects (a row id, a thing key, or `layer:<id>` for a layer unit), `[data-seek]` seeks, `[data-m]` selects a metric, `[data-world]` and
+  `[data-run]` switch world or run, `#bar [data-open]` posts `/runner/open`. The Selected tab can hold its own
+  Nsight buttons for the selected row, so read `[data-open]` with the tab you mean open.
 - `insp-history` `.b-hist[aria-label=Back]` and `Forward`, and the keys `[` `]`, walk selections (`__cc.nav`).
 - `insp-raw` the Selected tab's `raw record` summary, then `[data-raw]`, fetches the row's source record (`/raw?id=`).
 - `insp-dock` `[data-act=pos]` (or key D) docks bottom or right, `[data-act=big]` enlarges, `.b-collapse` closes and
@@ -29,7 +30,7 @@ buttons ask the host runner to open a report in Nsight Systems or Nsight Compute
 
 Preconditions:
 
-- Baseline (README). Recorded on 2026-11-09 on `:7711` (store-cc), session `m1c-skill-inspector`.
+- Baseline (README). Re-verified 2026-11-29 on `:7710` (`/mnt/ie-data/cc/store`), session `maint-b`.
 - Open R1 at the send, Selected tab:
   `$CCV launch --size full --url "$(view '{"session":{"mode":"replay","rep":"I02A-L1","run":"'$R1'"},"world":"spine","focus":"execution","tiers":{"execution":2,"hardware":2,"architecture":4},"sel":{"eid":"client/sdk/measured/send#0"},"dock":{"pos":"bottom","tab":"selected","open":true}}')"`,
   then `$CCV wait --expr 'typeof __cc.sel === "number"'`.
@@ -73,11 +74,12 @@ Preconditions:
 - **Dock.** `$CCV key d`: `dock.pos` `right`, body `dock-right`. `$CCV click --css '.b-pos'`: back to `bottom`.
   `$CCV click --css '[data-act=big]'`: `dock.big` true. `$CCV click --css '.b-collapse'`: `dock.open` false, body
   `dock-closed`; again: open.
-- **Transport.** From `sel` `65151` at `73405855954`: `$CCV click --css '[data-act=next]'` gives `65152` at
-  `73405857673`; `[data-act=back]` returns. `$CCV select --css '.b-pace' --option time` and
-  `$CCV select --css '.b-rate' --option 4`: `pace` `time`, `rate` `4`; `.b-grain` reads `grain: execution › phase ·
-  5456 in view · 91898 events in bounds`, `.b-tlabel` reads `73405.856 / 88294.364 ms · bounds 0.000–88294.364
-  (88.294 s)`. `$CCV click --css '[data-act=play]'` plays (`playing` true); click again to stop.
+- **Transport.** Right after the Tokens seek (`sel` `62124`, `t` `73405855954`): `$CCV click --css '[data-act=next]'`
+  gives `65152` at `73405857673`; `[data-act=back]` gives `65151` at `73405855954`. `$CCV select --css '.b-pace' --option events`
+  (`pace` `events`), then `--option time`, and `$CCV select --css '.b-rate' --option 4`: `pace` `time`, `rate` `4`.
+  `.b-grain` reads `grain: execution › phase · <n> in view · <m> events in bounds` and `.b-tlabel` reads
+  `<t> / 88294.364 ms · bounds <a>–<b> (<length>)`; the counts and bounds follow the path taken (on 2026-11-29, after
+  the steps above: `4 in view · 77 events in bounds`, bounds `73405.856–73406.304 (448.3 µs)`). `$CCV click --css '[data-act=play]'` plays (`playing` true); click again to stop.
 - **Strips.** `$CCV click --css '.b-over' --frac 0.5,0.5`: `t` `44505584510`, the middle of the run extent
   `[716805506, 88294363514]`. `$CCV click --css '.b-detail' --frac 0.3,0.5`: a stop lay within 6 px, so `sel` `127`
   and `t` `22710249081`. `$CCV drag --css '.b-detail' --by 120,0 --steps 6`: `t` `49196581417.85`, `sel` kept.

@@ -21,7 +21,7 @@ the Spine world with the moment's first row selected and the cursor on it.
 
 Preconditions:
 
-- Baseline (README). Recorded on 2026-11-09 on `:7711` (store-cc), session `m1c-skill-rep`.
+- Baseline (README). Re-verified 2026-11-29 on `:7710` (`/mnt/ie-data/cc/store`), session `maint-a`.
 - `$CCV launch --size full --url "$(view '{"session":{"mode":"replay","rep":"I02A-L1","run":"'$R1'"},"world":"rep"}')"`.
 
 - **Read the page.** `$CCV eval 'document.querySelector("#stage .rw h1").textContent'` gives `Streamed latency`. The
@@ -48,8 +48,9 @@ Preconditions:
 
 ## Gotchas
 
-- The moments come from the rep's `moments.toml` through `/api/v3/reps`. An entry can name several events; "show me"
-  selects the first row of the first one.
+- The moments come from the rep's `moments.toml` through `/api/v3/reps`. Each entry names one `event`, matched as a name
+  prefix: "show me" selects the first row of the moments' request whose name starts with it. A missing row disables
+  only that moment's button.
 - The dock tab starts as `selection` (D13's name). The bar shows it as Selected.
 - `walkthroughs.sh` checks every moment's row and time, and every split segment's value and click bounds, against
   the store and `latency.json`.

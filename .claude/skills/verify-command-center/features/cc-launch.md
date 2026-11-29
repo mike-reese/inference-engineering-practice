@@ -10,7 +10,8 @@ nothing.
 
 - `launch-actions` `.sh-pan .act` per action: label, `measured`, minutes, `[data-p=launch][data-v=<action>]`.
 - `launch-options` `.sh-pan [data-opt="<action>.<option>"]` inputs and selects; a bad value gets the class `bad`.
-- `launch-live` a launch switches to live mode: `__cc.session.mode` `live`, the Spine world, follow on.
+- `launch-live` a launch switches to live mode: `__cc.session.mode` `live`, follow on, and the Rep world switches
+  to Spine (any other world stays).
 - `launch-follow` `.ch-nav [data-sh=follow]` turns following the newest moment on and off.
 - `launch-dry` with `?dry_run=1`, a note in the panel, `dry run` in the header and the stage, and no job.
 
@@ -22,9 +23,10 @@ nothing.
 
 Preconditions:
 
-- Baseline (README). Recorded on 2026-11-09 on `:7711`, session `m1c-skill-launch`.
+- Baseline (README). Re-verified 2026-11-29 on `:7710` (`/mnt/ie-data/cc/store`), session `maint-a`.
 - Never launch without the dry run. First check the runner honors it:
-  `curl -s $CCV_APP/runner/health` must print `"dry_run": true`.
+  `curl -s $CCV_APP/runner/health` must print `"dry_run": true`. That flag says the runner understands dry runs; the
+  guard that makes this launch one is the page's `?dry_run=1` (checked below).
 - Open with `?dry_run=1` in the query:
   `$CCV launch --size full --url "$CCV_APP/static/cc/index.html?dry_run=1&r=$RANDOM#$(python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1]))' '{"session":{"mode":"replay","rep":"I02A-L1","run":"'$R1'"},"world":"rep"}')"`.
 
@@ -42,7 +44,7 @@ Preconditions:
   must be true. Read `curl -s "$CCV_APP/runner/jobs?limit=1"`, then
   `$CCV click --css '.sh-pan [data-p=launch][data-v=off]' --after launch-live`. The runner's newest job is unchanged.
   `__cc.session.mode` is `live` with `live` `{"action":{"id":"off","label":"Measured run"},"options":{},"job":null,
-  "dry_run":true,"state":"dry run"}`; the world is `spine`; follow is on. The header reads `dry run`; the stage
+  "dry_run":true,"state":"dry run","note":null}`; the world is `spine`; follow is on. The header reads `dry run`; the stage
   reads `dry run: the runner checked the action and started nothing`.
 - **Follow off.** `$CCV click --css '.ch-nav [data-sh=follow]'`: `__cc.follow` is false.
 - **Rep world chip.** `$CCV click --css '.ch-nav button[data-w=rep]'`: the chip reads
@@ -54,4 +56,7 @@ Preconditions:
 - Without `?dry_run=1` the same click starts a GPU job on the shared machine and writes a run folder. Launch for
   real only when the task or Mike asks for a run; GPU recording is the coordinator's.
 - The page reads `dry_run` once at load. Changing the query needs a new page load.
+- With the runner down, `Launch ▸` gets a 502 from the proxy: the panel stays open with `The runner refused: 502:
+  runner is not answering at http://127.0.0.1:7701/runner/jobs …` and the mode stays `replay`. The console logs one
+  `502 (Bad Gateway)` resource error for `/runner/jobs`. Start the runner with `make runner`.
 - `live.sh` covers what needs a real recording: the head moves, follow holds the head, the mask.

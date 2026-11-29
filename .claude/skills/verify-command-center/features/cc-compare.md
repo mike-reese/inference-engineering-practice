@@ -20,14 +20,16 @@ cursor time is kept.
 
 Preconditions:
 
-- Baseline (README). Recorded on 2026-11-09 on `:7711` (store-cc), session `m1c-skill-compare`.
+- Baseline (README). Re-verified 2026-11-29 on `:7710` (`/mnt/ie-data/cc/store`), session `maint-a`.
 - `$CCV launch --size full --url "$(view '{"session":{"mode":"replay","rep":"I02A-L1","run":"'$R1'"},"world":"rep"}')"`.
 
 - **Open.** `$CCV click --css '.ch-nav [data-sh=open][data-v=compare]'`. The pick line reads
   `A I02A-TRACE-timeline_20261109T060522Z_ee2252 · B pick a run`, and `Compare ▸` is disabled.
 - **Pick.** `$CCV click --css ".sh-pan [data-p=a][data-v=\"$R1\"]"`, then
   `$CCV click --css '.sh-pan [data-p=b][data-v="I02A-TRACE-code_20261103T170709Z_0ac2db"]'`. `Compare ▸` is enabled.
-- **Compare.** `$CCV click --css '.sh-pan [data-p=compare]' --after compare-rep`. `__cc.session` is `compare` with
+- **Compare.** `$CCV click --css '.sh-pan [data-p=compare]' --after compare-rep`, then
+  `$CCV wait --expr '!/–/.test(document.querySelector("#stage tr[data-rows=ttft]")?.textContent ?? "–")'` (the
+  TTFT client row is computed from both runs' stores and reads `–` until both open). `__cc.session` is `compare` with
   `run` R1, `runB` the code run, side `A`. The chip reads `A · I02A-TRACE-timeline_20261109T060522Z_ee2252 · trace:
   timeline · 2026-11-09 06:05`. Results: `TTFT client 24.572 ms 123.607 ms +99.035 +403.0%`,
   `TTFT engine 20.433 ms 115.980 ms +95.547 +467.6%`, `Mean ITL client 121.500 ms 199.329 ms +77.829 +64.1%`,
@@ -43,4 +45,5 @@ Preconditions:
 ## Gotchas
 
 - The ribbon is a direct child `div` of `#stage`; find it by its text starting with `compare`.
+- Two runs whose result files differ (two reps) give two tables, A and B, with no `B − A` column.
 - `regress.sh` checks the mode, the `B − A` column, the ribbon and the switch to B.
