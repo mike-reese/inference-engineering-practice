@@ -38,7 +38,8 @@ Preconditions:
 - **Show me.** Run `$CCV click --css '#stage .rw [data-go="first-read-role"]' --after rep-show-me`. The Spine world
   opens at execution › phase: `__cc.sel` is `64361`, `__cc.t` is `73402194561`, and the bar's Selected tab starts
   `execution · phase` `body read` `at 73402.195 ms from the run's t0 · 24.078 ms from its request's send`.
-  `__cc.bounds` is that phase unit, `[73401789686, 73402650050]`, not the whole run.
+  `__cc.bounds` is the phase unit holding the cursor (`[Executor] _forward_step 67`, row 64278),
+  `[73401789686, 73402650050]`: the selected `body read` has no duration, so it cannot be the bounds.
 - **Back to the Rep world.** Run `$CCV click --css '.ch-nav button[data-w=rep]'`. `sel` and `t` are kept.
 - **A run whose request did not complete.** Open I02C run `I02C_20261107T181031Z_5626f7` in the Rep world. Results
   show A's values (headers `6.066 ms`, TTFT `48.878 ms`, end-to-end `2860.301 ms`), `–` for B, and the flag
@@ -52,5 +53,5 @@ Preconditions:
   prefix: "show me" selects the first row of the moments' request whose name starts with it. A missing row disables
   only that moment's button.
 - The dock tab starts as `selection` (D13's name). The bar shows it as Selected.
-- `walkthroughs.sh` checks every moment's row and time, and every split segment's value and click bounds, against
-  the store and `latency.json`.
+- `walkthroughs.sh` checks the row and time of R1's first four moments (not `decode` or `done`), and the 7 split
+  segments in the inspector's Metrics tab. The Rep world's own `.seg > div` segments take no click.

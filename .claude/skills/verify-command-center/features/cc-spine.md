@@ -1,15 +1,16 @@
 # Spine world
 
 The Spine world draws the execution ladder as bands on one time axis, with a lens pane of the hardware or
-architecture view at the cursor. Keys step between the stops of the focused tier, walk every row, and fly up and
+architecture view at the cursor. Keys step between the stops of the focused tier, walk its rows, and fly up and
 down the tiers. Band labels set the tier. The wheel zooms the axis; a double-click fits it. Space plays the events
 inside the bounds.
 
 ## Sub-features
 
-- `spine-step` ← → next stop, Shift ← → a stop one tier coarser, Alt ← → the next row of any process, ↑ ↓ fly.
+- `spine-step` ← → next stop, Shift ← → a stop one tier coarser, Alt ← → the next row of the tier's walk list (on this ladder, the same stops as ← →), ↑ ↓ fly.
 - `spine-lens` `.sp2 .lhead button[data-mode=hw]` (also `split`, `arch`): one or two lens panes (`.sp2 .pane`).
-- `spine-bands` `.sp2 .rl[data-band=i]`: a click sets execution tier i. Each label reads `<i+1> <tier><n> lane(s)`.
+- `spine-bands` `.sp2 .rl[data-band=i]`: a click sets execution tier i. Each label reads `<i+1> <tier><n> lane(s)`,
+  plus ` · inferred` on R1's module band.
   When the lanes do not fit, the legend says `N lanes do not fit: wheel over the tier names, or shift + wheel, scrolls
   the bands`, and labels scrolled out of view are hidden.
 - `spine-lanes` units open at the same time stack in lanes. `.sp2 .lhead button[data-lanes=request]` (`one per
@@ -18,7 +19,7 @@ inside the bounds.
   missing rows dashed); a hover names the state, the rows it runs between and `lane i of n`.
 - `spine-zoom` wheel on `#stage .spine svg` zooms the axis; a double-click fits it, and each of its clicks also
   selects or seeks.
-- `spine-play` Space plays every event in the bounds, looping; the bounds hold during play.
+- `spine-play` Space loops the bounds: time pace (the default) sweeps them, events pace visits each event; the bounds hold during play.
 
 ## How to get to it (user POV)
 
@@ -69,7 +70,7 @@ Preconditions:
 - Steps and walks add no history entries; only a selection by click or link does. A view opened at a selection
   starts with Back empty, so `[` does nothing there.
 - A double-click is two clicks: each selects the row under it or seeks. Expect the selection to move.
-- In time pace the bounds play in 8 s at ×1, looping. A long bound wraps fast at ×4.
+- In time pace any bounds, long or short, play in 8 s at ×1 (2 s at ×4), looping.
 - After any change to how the bands place units, run `devtools/verify/overlap_check.py` (about 2 s, half tile, the
   I02C code run): no two units open at the same time share y, and each stream (the boxes of one colour key, the
   8th field of each box) keeps its lanes. It reads `window.__spineLayout()` at the fitted view only; a page without

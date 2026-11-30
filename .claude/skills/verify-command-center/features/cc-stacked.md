@@ -28,7 +28,7 @@ part's tier. The lens on the stage shows the architecture view and collapses.
 
 ## How to get to it (user POV)
 
-- Click `Stacked` in the header, or press W.
+- Click `Stacked world` in the header, or press W.
 
 ## Driving it with ccv
 
@@ -87,5 +87,6 @@ Preconditions:
 - Labels take no clicks: the label layer has `pointer-events: none`, as in D13. `click --text <label> --force`
   sends the click to the canvas under the label, which is usually empty floor, so nothing is selected. Click the
   part's mesh as above.
-- The camera framing depends on the tier and the viewport. Find the point again after a tier change or a resize.
+- The camera framing depends on the tier, the selected part and the viewport. Find the point again after a tier
+  change, a resize or a pick: the `gpu0` pick flies the camera for 0.9 s, and the point moves to `910,691`.
 - `__cc.tiers.hardware` is 0-based: key 3 sets `2`.

@@ -2,8 +2,9 @@
 
 The inspector bar sits below the stage (or on its right). Six tabs: Selected (the selected row's detail, evidence,
 place in the three dimensions, links and raw record), At cursor (everything true at the cursor on every tier),
-Metrics (the run's `aux.json` metrics with their formulas and input rows, and the TTFT split), Tokens (the cursor
-request's tokens on three clocks), Kernels (the cursor iteration's device rows) and Run (the run's generation,
+Metrics (the run's `aux.json` metrics with their formulas and input rows, and the TTFT split), Tokens (one
+request's tokens on three clocks: the selected metric's, else the cursor's), Kernels (the device rows of the
+selected row's iteration, else the cursor's) and Run (the run's generation,
 requests, iterations and units, with the Nsight buttons). Under the tabs: the transport (step, play, pace, rate)
 and two strips, the run overview and the detail window. Row names are links that select, `↦` links seek, and "↗"
 buttons ask the host runner to open a report in Nsight Systems or Nsight Compute.
@@ -40,7 +41,8 @@ Preconditions:
 - **Follow a link, Back, Forward.** `$CCV click --css '.b-body [data-sel]'`: `sel` `62123`, `nav` `{back: 1, fwd: 0}`.
   `$CCV click --css '.b-hist[aria-label=Back]'`: `62124`, `{back: 0, fwd: 1}`. `Forward`: `62123` again. The keys
   `[` and `]` do the same.
-- **Raw record.** `$CCV wheel --css '.b-body' --dy 200 --steps 2`, then
+- **Raw record.** Click Back first, so `sel` is `62124` (`send`): row `62123` has no raw pointer, and its request
+  fails with HTTP 500 (a product bug on 2026-11-30). `$CCV wheel --css '.b-body' --dy 200 --steps 2`, then
   `$CCV click --css '.b-body details:has([data-raw]) > summary'`, then `$CCV click --css '.b-body [data-raw]'`.
   `.b-body [data-raw-out]` shows the record: `{ "t0": 2848238637901, "t1": null, "proc": "client", "box":
   "send_one", "name": "send", "xrid": "I02A-TRACE-timeline_20261109T060522Z_ee2252-measured", …`.
@@ -50,9 +52,10 @@ Preconditions:
   `linear.py(2303)`, innermost last), kernel (CPU side) `cuLaunchKernel`, kernel `Kernel2<…>`. With
   `kernel/i70/kernel_mha#0` (decode attention, unmatched) the module step reads `none: no inferred module holds this
   kernel (M2)` and the launch call is `cudaGraphLaunch_v10000`. The code run `I02A-TRACE-code_20261103T170709Z_0ac2db`
-  has no iteration or phase rows, so its kernel path reads request, layer, its measured module frames (untagged),
-  the launch call, the kernel.
-- **At cursor.** `$CCV click --css '.b-tabs [data-tab=cursor]'`: `73378.117 ms from the run's t0 · everything true at
+  (generation 10) has no iteration rows, and its kernel paths have no phase step. With `"sel":{"id":376389,"generation":10}`
+  the path reads request, `layer 23 of iteration 86`, its measured module frames (untagged), the launch call, the
+  kernel. An early kernel such as `7180` has no layer step.
+- **At cursor.** Open R1 at the send again (the kernel views moved the cursor). `$CCV click --css '.b-tabs [data-tab=cursor]'`: `73378.117 ms from the run's t0 · everything true at
   the cursor`, then request `measured`, iteration `iteration 64`, phase `_fetch_new_requests`, layer `layer 24 of
   iteration 64`, module `tensorrt_llm/_torch/modules/linear.py(2303): forward` tagged `inferred (M2)`, kernel
   `device to host (copy)`.
@@ -61,7 +64,8 @@ Preconditions:
 - **Tokens.** `[data-tab=tokens]` starts `requests: warmup · measured · closer` `measured · 64 tokens · each read on
   three clocks`. Its third row reads `3 " KV" iteration 68 27.739 ms 30.304 ms 30.628 ms 3.615 ms 2.565 ms 0.323 ms ↦`;
   `$CCV click --css '.b-body [data-seek]' --nth 2` moves `t` to `73405855954` and keeps `sel`.
-- **Kernels.** `[data-tab=kernels]` starts `iteration 64 · 310 device rows (266 kernels, 44 copies and memsets) · 0
+- **Kernels.** Open R1 at the send again (the Tokens seek moved the cursor, and `send` has no iteration of its own,
+  so the tab would show iteration 69). `[data-tab=kernels]` starts `iteration 64 · 310 device rows (266 kernels, 44 copies and memsets) · 0
   profiled · modules inferred (M2): 101 of 310 device rows in no module`. It holds one Nsight button:
   `$CCV eval '[...document.querySelectorAll("#bar [data-open]")].map((b) => b.textContent.trim() + " " + b.dataset.open)'`
   gives `Nsight Systems ↗ {"run":"I02A-TRACE-timeline_20261109T060522Z_ee2252","path":"trace/timeline.nsys-rep"}`.
@@ -74,7 +78,7 @@ Preconditions:
 - **Dock.** `$CCV key d`: `dock.pos` `right`, body `dock-right`. `$CCV click --css '.b-pos'`: back to `bottom`.
   `$CCV click --css '[data-act=big]'`: `dock.big` true. `$CCV click --css '.b-collapse'`: `dock.open` false, body
   `dock-closed`; again: open.
-- **Transport.** Right after the Tokens seek (`sel` `62124`, `t` `73405855954`): `$CCV click --css '[data-act=next]'`
+- **Transport.** Open R1 at the send and repeat the Tokens seek (`sel` `62124`, `t` `73405855954`). Then `$CCV click --css '[data-act=next]'`
   gives `65152` at `73405857673`; `[data-act=back]` gives `65151` at `73405855954`. `$CCV select --css '.b-pace' --option events`
   (`pace` `events`), then `--option time`, and `$CCV select --css '.b-rate' --option 4`: `pace` `time`, `rate` `4`.
   `.b-grain` reads `grain: execution › phase · <n> in view · <m> events in bounds` and `.b-tlabel` reads

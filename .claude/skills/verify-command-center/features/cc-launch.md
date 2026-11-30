@@ -53,7 +53,9 @@ Preconditions:
 
 ## Gotchas
 
-- Without `?dry_run=1` the same click starts a GPU job on the shared machine and writes a run folder. Launch for
+- Without `?dry_run=1` the same click queues a real GPU job on the shared machine, which writes a run folder and can
+  start later, unattended. Only `?dry_run=1` before the `#` counts (not `dry_run=true`, not in the hash), and the
+  README's `view` helper leaves it out. Launch for
   real only when the task or Mike asks for a run; GPU recording is the coordinator's.
 - The page reads `dry_run` once at load. Changing the query needs a new page load.
 - With the runner down, `Launch ▸` gets a 502 from the proxy: the panel stays open with `The runner refused: 502:

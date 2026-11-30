@@ -1,7 +1,7 @@
 # Hardware sidebar
 
 The hardware sidebar on the right shows every sidebar metric of the run's catalog at the cursor, grouped by clock
-(one source and one sampling period per group). Each row holds the value at the cursor, a min-max sparkline over the
+(one clock and one sampling period per group; its rows can name different sources). Each row holds the value at the cursor, a min-max sparkline over the
 bounds (it zooms with the execution tier), and its source, period and hardware tier. A row with no fresh sample at
 the cursor is greyed with the reason. A click on a row sets the hardware tier to the metric's tier and selects the
 thing it is sampled on.
@@ -24,7 +24,7 @@ thing it is sampled on.
 Preconditions:
 
 - Baseline (README). Re-verified 2026-11-29 on `:7710` (`/mnt/ie-data/cc/store`), session `maint-c`.
-- Open R1 at the busiest DRAM-read sample:
+- Open R1 at the busiest DRAM-read sample of the ncu-tied kernels:
   `$CCV launch --size full --url "$(view '{"session":{"mode":"replay","rep":"I02A-L1","run":"'$R1'"},"world":"spine","focus":"execution","tiers":{"execution":2,"hardware":2,"architecture":4},"t":73402310386}')"`.
 
 - **Groups.** `$CCV eval '[...document.querySelectorAll("#hw h3")].map((h) => h.textContent)'` lists 9 groups:
@@ -42,6 +42,9 @@ Preconditions:
 - **Click a row.** `$CCV click --css '#hw .hwrow[title^="DRAM read"]' --after sidebar-dram`: focus `hardware`, tier
   `3` (unit), `sel` `gpu0`. 13 rows are marked `tier` (the unit-tier metrics) and 23 rows `sel` (the metrics sampled
   on `gpu0`). The bar starts `hardware · device` `NVIDIA GeForce RTX 5060 Ti` (the part's own tier, as D13).
+- **Focus.** `$CCV key e`: no row is marked `tier` (those marks need hardware focus); the 23 `sel` marks stay.
+- **Stale rows.** Open the same view at `"t":60000000000`: exactly the 7 Nsight Systems rows are `stale`, each with
+  the value `–` and `no sample at the cursor; samples cover 68.99–73.66 s`.
 - **Console.** `$CCV console`: 0 errors.
 
 ## Gotchas

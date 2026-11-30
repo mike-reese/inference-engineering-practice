@@ -1,6 +1,6 @@
 # Load
 
-Load replays any stored run. Its panel lists every rep from `/api/v3/reps` with its run count, and the chosen rep's
+Load replays any stored run that belongs to a rep. Its panel lists every rep from `/api/v3/reps` with its run count, and the chosen rep's
 runs from the v3 store grouped by kind, each with its time, its client TTFT (or "results not computed", or the
 request that did not complete) and a
 `Replay ▸` button. A replay opens on the Rep world with the cursor at the run's t0. A rep without stored runs says
@@ -49,6 +49,8 @@ Preconditions:
 
 ## Gotchas
 
-- The run list is the store's, not the results folders'. A run folder that was never imported does not show.
+- The run list is the store's, not the results folders'. A run folder that was never imported does not show, and
+  neither does a store run without a rep: the rolling live run `host` makes `/api/v3/runs` 54 and the panel 53.
+- The result text follows the rep's result file: I01-L2 rows read `TTFT P50, ISL 1024 … · analysis/summary.json`.
 - Clicking `Load` again while its tab is open closes the panel.
 - Load always opens on the Rep world. `regress.sh` checks the replay, the world and the empty-rep message.

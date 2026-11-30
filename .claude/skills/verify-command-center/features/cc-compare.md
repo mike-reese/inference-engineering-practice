@@ -1,8 +1,9 @@
 # Compare
 
 Compare opens two runs, A and B. The Rep world shows both results side by side with `B − A` and `%` columns. The
-replay worlds show one side at a time, under a ribbon that names it. The header's A and B buttons switch sides; the
-cursor time is kept.
+replay worlds show one side at a time, under a ribbon that names it. The header's A and B buttons switch sides, and
+choose the run that "show me" opens. A switch clears a selected row and clamps the cursor time to the shown run's
+extent; switching back does not restore either.
 
 ## Sub-features
 
@@ -39,7 +40,9 @@ Preconditions:
   and `B`; the position reads `… · 5456 stops here`.
 - **Side B.** `$CCV click --css '.ch-nav .ab button[data-v=B]'`. The side is `B`; the ribbon reads
   `compare · showing B · I02A-TRACE-code_20261103T170709Z_0ac2db · trace: code · 2026-11-03 17:07`; the position
-  reads `… · 1606 stops here` at the same `t`. Click `A` to return.
+  reads `… · 1606 stops here` at the same `t` (it lies inside both runs). Click `A` to return.
+- **Clamp.** On side A, `$CCV click --css '.b-over' --frac 0.8,0.5`, then `$CCV key ArrowRight`: `sel` `7448`, `t`
+  `70881554907`. Click `B`: `sel` is null and `t` is `18101085732`, the code run's end. Click `A`: both stay so.
 - **Console.** `$CCV console`: 0 errors.
 
 ## Gotchas

@@ -9,7 +9,7 @@ below it holds the request, phase and kernel rows on one time axis, and a beam j
 ## Sub-features
 
 - `arch-map` `#stage .arch .cbox[data-box=K]` with classes `on`, `prev`, `seen`, `driven`, `lit`. A click selects
-  the box's next phase after the cursor.
+  the box's next phase after the cursor; a box without phases (`gpu` on R1) selects its component and keeps `t`.
 - `arch-cards` at tiers 3 and 4: `.card[data-sel]` and process rows `[data-proc]`. `.nowis` says where the request
   is now.
 - `arch-layers` at tier 6: `[data-layer]` cards (toolkit, runtime, device code), each with its role line (for
@@ -18,7 +18,8 @@ below it holds the request, phase and kernel rows on one time axis, and a beam j
   click on empty space seeks.
 - `arch-beam` `#stage .aw .beam path` from the strip to the lit box or card.
 - `arch-motion` while playing, a packet (`.compmap .packet`) glides from the previous box to the new one over 300 ms
-  (about 18 frames), and the beam's dot (`.aw .beam circle`) follows the cursor along the strip, at 60 Hz.
+  (about 18 frames), and the beam's dot (`.aw .beam circle`) moves to the centre of each new
+  current phase's (or kernel's) strip box; it does not follow the cursor inside a box. The page paints at 60 Hz.
   `devtools/verify/motion.sh` checks both.
 
 ## How to get to it (user POV)
@@ -42,7 +43,7 @@ Preconditions:
   `the request is now at: HTTP transport` and `the request is now at: model forward`.
 - **Containers.** `$CCV key 3`: `architecture › container`, same two lines.
 - **Container samples move inside a request.** Open the run `I02A_20261109T205538Z_14d5d8` (recorded with the 100 ms
-  cgroup and 50 ms NVML samplers) at `"tiers":{"execution":2,"hardware":2,"architecture":2},"t":67437000000` (its
+  cgroup and 50 ms NVML samplers) at `"focus":"architecture","tiers":{"execution":2,"hardware":2,"architecture":2},"t":67437000000` (its
   measured request runs 67437 to 67672 ms) and press → twelve times, reading the server card's `[data-v=cpu]`,
   `[data-v=mem]` and `[data-v=net]` after each. Recorded 2026-11-09: `CPU 118 %` and `↑ 175.5 KiB/s` up to 67440.1
   ms, then `CPU 16 %` and `↑ 23.0 KiB/s` from 67457.1 ms; `RAM 3565` then `3566 MiB / 8192 MiB`. The memory row reads
@@ -53,7 +54,8 @@ Preconditions:
   reserve), `[data-part=rest]` (no listed process) and `[data-part=used]` (`= 9.84 GiB used, one NVML read`). The
   parts sum to the used line within display rounding. On R1 the list has no `reserved` line: one `[data-part=rest]` line holds the used
   memory minus the compute processes its sampler listed (1.52 GiB at t = 74 s), then `= 9.57 GiB used`.
-- **Select a card.** `$CCV click --css '#stage .arch .card[data-sel]'`: `sel` `host/client`; the bar starts
+- **Select a card.** Open R1 as in the preconditions again and repeat the `forward` box click, then `$CCV key 3` (the
+  layer texts below need its cursor). `$CCV click --css '#stage .arch .card[data-sel]'`: `sel` `host/client`; the bar starts
   `architecture · container` `client-1 (Locust client)` `Observed: topology.json (docker inspect)`.
 - **Software layers.** `$CCV key 6`: `architecture › software layer`. Each `[data-layer]` card's `.title` names the layer and its
   `.nowis` holds the text. The cards read
@@ -78,8 +80,8 @@ Preconditions:
   run recorded after a sampler change. Docker stats records are stamped when they arrive, up to 0.6 s after their
   read (measured on 14d5d8), so never compare them to the nearest fast sample.
 
-- `__cc.tiers.architecture` is 0-based: key 5 (component) is `4`. Keys 1 and 2 show the fleet and its hosts, 3 the
-  container cards, 4 the cards with their processes, 5 the component map, and 6 the map with the software layers.
+- `__cc.tiers.architecture` is 0-based: key 5 (component) is `4`. Keys 1 and 2 show the cards inside their fleet
+  and host sections, 3 the container cards, 4 the cards with their processes, 5 the component map, and 6 the map with the software layers.
 - A box click selects that box's first phase starting after the cursor, so `t` moves forward; past the box's last
   phase it wraps to its first.
 - A strip seek lands between rows, so `t` can be fractional.
